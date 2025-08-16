@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinema Masters: Variance-Time Profiles</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.26.0/plotly.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            margin: 0;
+            padding: 20px;
+            color: white;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient 3s ease infinite;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            font-size: 1.2rem;
+            color: #aaa;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+        .plot-container {
+            margin: 20px 0;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .analysis {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            border-left: 4px solid #4ecdc4;
+        }
+        .director-note {
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+            border-left: 3px solid;
+        }
+        .wilder { border-left-color: #1f77b4; }
+        .coppola { border-left-color: #ff7f0e; }
+        .coens { border-left-color: #2ca02c; }
+        .tarantino { border-left-color: #d62728; }
+        .woody { border-left-color: #9467bd; }
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .controls {
+            text-align: center;
+            margin: 20px 0;
+        }
+        button {
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            margin: 0 10px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Cinema Masters: Variance-Time Signatures</h1>
+        <p class="subtitle">Dramaturgical Volatility Profiles of Film's Greatest Directors</p>
+        
+        <div class="controls">
+            <button onclick="showAll()">All Directors</button>
+            <button onclick="showIndividual()">Individual Curves</button>
+            <button onclick="animateVariance()">Animate Variance</button>
+        </div>
+        
+        <div id="plot" class="plot-container"></div>
+        
+        <div class="analysis">
+            <h3>Variance-Time Analysis</h3>
+            
+            <div class="director-note wilder">
+                <strong>Billy Wilder:</strong> Controlled homoskedasticity with subtle ironic ripples. The master of steady tension with perfectly timed cynical punctuations.
+            </div>
+            
+            <div class="director-note coppola">
+                <strong>Francis Ford Coppola:</strong> Operatic swells building to massive climactic variance spikes. Long narrative arcs culminating in explosive emotional releases.
+            </div>
+            
+            <div class="director-note coens">
+                <strong>Coen Brothers:</strong> Deceptive flatline baseline punctured by sudden fat-tailed shocks. Violence and absurdity emerge from mundane normalcy.
+            </div>
+            
+            <div class="director-note tarantino">
+                <strong>Quentin Tarantino:</strong> Hyper-heteroskedastic spectacle. Constant volatility clusters with extreme explosive spikes throughout the narrative.
+            </div>
+            
+            <div class="director-note woody">
+                <strong>Woody Allen:</strong> Neurotic oscillations with relentless small-scale variance ripples. The mathematics of anxiety made manifest.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Generate time axis
+        const t = Array.from({length: 500}, (_, i) => i * 10 / 499);
+        
+        // Variance curves for directors
+        function generateWilder(t) {
+            return t.map(time => 0.2 + 0.05 * Math.sin(0.5 * time));
+        }
+        
+        function generateCoppola(t) {
+            return t.map(time => {
+                let base = 0.2 + 0.3 * Math.sin(0.3 * time);
+                let climax = Math.exp(-Math.pow(time - 7, 2) / 0.2) * 1.2;
+                return base + climax;
+            });
+        }
+        
+        function generateCoens(t) {
+            const shockTimes = [2.5, 5.5, 8.5];
+            return t.map(time => {
+                let base = 0.15 + 0.02 * Math.sin(0.8 * time);
+                let shocks = 0;
+                shockTimes.forEach(st => {
+                    shocks += Math.exp(-Math.pow(time - st, 2) / 0.02) * 1.5;
+                });
+                return base + shocks;
+            });
+        }
+        
+        function generateTarantino(t) {
+            const spikeTimes = [1.5, 4, 6.5, 9];
+            return t.map(time => {
+                let base = 0.2 + 0.25 * Math.sin(1.5 * time);
+                let spikes = 0;
+                spikeTimes.forEach(st => {
+                    spikes += Math.exp(-Math.pow(time - st, 2) / 0.01) * 2.0;
+                });
+                return base + spikes;
+            });
+        }
+        
+        function generateWoody(t) {
+            return t.map(time => 0.15 + 0.1 * Math.sin(3 * time) + 0.05 * Math.cos(5 * time));
+        }
+        
+        // Generate all curves
+        const wilder = generateWilder(t);
+        const coppola = generateCoppola(t);
+        const coens = generateCoens(t);
+        const tarantino = generateTarantino(t);
+        const woody = generateWoody(t);
+        
+        const traces = [
+            {
+                x: t,
+                y: wilder,
+                type: 'scatter',
+                mode: 'lines',
+                name: 'Billy Wilder',
+                line: {color: '#1f77b4', width: 3},
+                hovertemplate: '<b>Billy Wilder</b><br>Time: %{x:.1f}<br>Variance: %{y:.3f}<extra></extra>'
+            },
+            {
+                x: t,
+                y: coppola,
+                type: 'scatter',
+                mode: 'lines',
+                name: 'Francis Ford Coppola',
+                line: {color: '#ff7f0e', width: 3},
+                hovertemplate: '<b>Coppola</b><br>Time: %{x:.1f}<br>Variance: %{y:.3f}<extra></extra>'
+            },
+            {
+                x: t,
+                y: coens,
+                type: 'scatter',
+                mode: 'lines',
+                name: 'Coen Brothers',
+                line: {color: '#2ca02c', width: 3},
+                hovertemplate: '<b>Coen Brothers</b><br>Time: %{x:.1f}<br>Variance: %{y:.3f}<extra></extra>'
+            },
+            {
+                x: t,
+                y: tarantino,
+                type: 'scatter',
+                mode: 'lines',
+                name: 'Quentin Tarantino',
+                line: {color: '#d62728', width: 3},
+                hovertemplate: '<b>Tarantino</b><br>Time: %{x:.1f}<br>Variance: %{y:.3f}<extra></extra>'
+            },
+            {
+                x: t,
+                y: woody,
+                type: 'scatter',
+                mode: 'lines',
+                name: 'Woody Allen',
+                line: {color: '#9467bd', width: 3},
+                hovertemplate: '<b>Woody Allen</b><br>Time: %{x:.1f}<br>Variance: %{y:.3f}<extra></extra>'
+            }
+        ];
+        
+        const layout = {
+            title: {
+                text: 'Variance-Time Profiles in Cinema',
+                font: {size: 20, color: 'white'}
+            },
+            xaxis: {
+                title: 'Narrative Time (Acts & Scenes)',
+                color: 'white',
+                gridcolor: 'rgba(255,255,255,0.2)'
+            },
+            yaxis: {
+                title: 'Variance of Tension (Audience Dispersion)',
+                color: 'white',
+                gridcolor: 'rgba(255,255,255,0.2)'
+            },
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            font: {color: 'white'},
+            legend: {
+                font: {color: 'white'}
+            }
+        };
+        
+        let currentView = 'all';
+        let animationIndex = 0;
+        
+        function showAll() {
+            currentView = 'all';
+            Plotly.newPlot('plot', traces, layout);
+        }
+        
+        function showIndividual() {
+            currentView = 'individual';
+            const singleTrace = [traces[animationIndex % traces.length]];
+            Plotly.newPlot('plot', singleTrace, layout);
+            animationIndex++;
+        }
+        
+        function animateVariance() {
+            currentView = 'animate';
+            // Create animated traces that build up over time
+            const animatedTraces = traces.map((trace, index) => ({
+                ...trace,
+                y: trace.y.slice(0, Math.floor(trace.y.length * (animationIndex % 100) / 100)),
+                x: trace.x.slice(0, Math.floor(trace.x.length * (animationIndex % 100) / 100))
+            }));
+            
+            Plotly.newPlot('plot', animatedTraces, layout);
+            animationIndex += 2;
+        }
+        
+        // Initial plot
+        showAll();
+        
+        // Auto-cycle through individual directors every 3 seconds if in individual mode
+        setInterval(() => {
+            if (currentView === 'individual') {
+                showIndividual();
+            } else if (currentView === 'animate') {
+                animateVariance();
+            }
+        }, 2000);
+    </script>
+</body>
+</html>
